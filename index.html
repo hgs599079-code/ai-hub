@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI 허브 바로가기</title>
+  <meta name="description" content="자주 쓰는 AI 비서 · 원격 제어 · 작업실을 한 화면에서 여는 바로가기">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#101114">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI 허브">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>
+    // beforeinstallprompt 이벤트를 놓치지 않도록 head에서 미리 잡아 둔다
+    window.__aiHubInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__aiHubInstallPrompt = e;
+      window.dispatchEvent(new Event('ai-hub-install-ready'));
+    });
+  </script>
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #F1F3F6;
+      --text: #111214;
+      --quiet: #6B7078;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --green: #16A34A;
+      --accent: #6D28D9;
+      --accent-soft: rgba(109, 40, 217, 0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgba(255, 255, 255, 0.08);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --green: #4ADE80;
+        --accent: #8B5CF6;
+        --accent-soft: rgba(139, 92, 246, 0.16);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { background: var(--ground); }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      padding: 4px 2px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--quiet);
+    }
+    /* 설치 배너 */
+    .install-card { gap: 12px; }
+    .install-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .install-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .install-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .install-sub { font-size: 12px; color: var(--quiet); line-height: 1.35; }
+    .install-btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+    .install-btn:active { transform: scale(0.98); opacity: 0.9; }
+    .install-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .install-guide {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--quiet);
+    }
+    .install-guide strong { color: var(--text); font-weight: 700; }
+    .install-guide ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .install-guide li { display: flex; flex-direction: column; gap: 1px; }
+    .install-guide .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .install-done .install-title { color: var(--green); }
+    /* 검색 */
+    .search-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box input {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      width: 100%;
+      min-height: 36px;
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--faint); }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 76px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--fill);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+    .tile:active { transform: scale(0.97); opacity: 0.85; }
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tile-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .tile-desc {
+      font-size: 12px;
+      color: var(--quiet);
+      line-height: 1.3;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .row-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--fill);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 120ms ease-out;
+    }
+    .row-btn:active { transform: scale(0.98); }
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .row-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .row-sub {
+      font-size: 12px;
+      color: var(--quiet);
+    }
+    .chev {
+      font-size: 13px;
+      color: var(--quiet);
+      flex-shrink: 0;
+    }
+    .hidden { display: none !important; }
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      font-size: 14px;
+      color: var(--quiet);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AI 허브 바로가기</h1>
+        <p class="sub">자주 쓰는 AI 비서 · 원격 제어 · 작업실</p>
+      </div>
+    </header>
+
+    <section class="card install-card" id="installCard" aria-live="polite">
+      <div class="install-row">
+        <img class="app-icon" src="icon-192.png" alt="AI 허브 앱 아이콘" width="46" height="46">
+        <div class="install-text">
+          <div class="install-title" id="installTitle">홈 화면에 앱처럼 설치</div>
+          <div class="install-sub" id="installSub">한 번 설치하면 앱처럼 전체 화면으로 바로 열려요</div>
+        </div>
+      </div>
+      <button class="install-btn" id="installBtn" type="button" aria-expanded="false" aria-controls="installGuide">📲 홈 화면에 앱 설치</button>
+      <div class="install-guide hidden" id="installGuide">
+        <ul>
+          <li><span><strong>삼성 인터넷</strong> — 하단 메뉴 <span class="kbd">≡</span> → <span class="kbd">홈 화면에 추가</span> → <span class="kbd">추가</span></span></li>
+          <li><span><strong>크롬</strong> — 오른쪽 위 <span class="kbd">⋮</span> → <span class="kbd">앱 설치</span> 또는 <span class="kbd">홈 화면에 추가</span> → <span class="kbd">설치</span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="search-box">
+      <input id="q" type="search" placeholder="이름으로 바로 찾기 (예: 클로드, 크몽, 원격)" autocomplete="off">
+    </div>
+
+    <section class="card" data-sec>
+      <h2 class="sec-title">AI 비서 · 원격 제어</h2>
+      <div class="grid">
+        <a class="tile" href="https://claude.ai" target="_blank" rel="noopener" data-item="클로드 claude 듀엣 duet ai">
+          <div class="tile-top">
+            <span class="tile-name">Claude (듀엣)</span>
+            <span class="dot" aria-hidden="true"></span>
+          </div>
+          <span class="tile-desc">웹 · 문서 정리</span>
+        </a>
+        <a class="tile" href="https://claude.ai/code" target="_blank" rel="noopener" data-item="노트북 원격 제어 claude remote control 코드">
+          <div class="tile-top">
+            <span class="tile-name">노트북 원격 제어</span>
+            <span class="dot" aria-hidden="true"></span>
+          </div>
+          <span class="tile-desc">HP workspace 연결</span>
+        </a>
+        <a class="tile" href="https://www.meta.ai" target="_blank" rel="noopener" data-item="메타 meta ai 뮤즈 muse">
+          <div class="tile-top">
+            <span class="tile-name">Meta AI (뮤즈)</span>
+          </div>
+          <span class="tile-desc">빠른 질문 · 이미지</span>
+        </a>
+        <a class="tile" href="https://chatgpt.com" target="_blank" rel="noopener" data-item="챗gpt chatgpt openai">
+          <div class="tile-top">
+            <span class="tile-name">ChatGPT</span>
+          </div>
+          <span class="tile-desc">일상 검색 · 대화</span>
+        </a>
+        <a class="tile" href="https://gemini.google.com" target="_blank" rel="noopener" data-item="제미나이 gemini google ai">
+          <div class="tile-top">
+            <span class="tile-name">Gemini</span>
+          </div>
+          <span class="tile-desc">구글 AI · 리서치</span>
+        </a>
+        <a class="tile" href="https://www.genspark.ai" target="_blank" rel="noopener" data-item="젠스파크 genspark">
+          <div class="tile-top">
+            <span class="tile-name">Genspark</span>
+          </div>
+          <span class="tile-desc">12/28까지 이용</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card" data-sec>
+      <h2 class="sec-title">비서 협업 · 이슈</h2>
+      <div class="row-list">
+        <a class="row-btn" href="https://github.com/hgs599079-code/ai-assistant-bot/issues/1" target="_blank" rel="noopener" data-item="github 이슈 1 원본 토론방 협업">
+          <div class="row-main">
+            <span class="row-title">GitHub 이슈 #1</span>
+            <span class="row-sub">세 비서 토론 스레드 바로가기</span>
+          </div>
+          <span class="chev">이동 ›</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card" data-sec>
+      <h2 class="sec-title">수익화 · 채널 · 개발</h2>
+      <div class="row-list">
+        <a class="row-btn" href="https://kmong.com/gig/924893" target="_blank" rel="noopener" data-item="크몽 한스푼스튜디오 상품 924893">
+          <div class="row-main">
+            <span class="row-title">크몽 ‘한스푼스튜디오’ 상품</span>
+            <span class="row-sub">상세페이지 카피라이팅 (#924893)</span>
+          </div>
+          <span class="chev">이동 ›</span>
+        </a>
+        <a class="row-btn" href="https://kmong.com/seller/proposals" target="_blank" rel="noopener" data-item="크몽 판매자 센터 맞춤 견적">
+          <div class="row-main">
+            <span class="row-title">크몽 판매자 센터</span>
+            <span class="row-sub">문의 · 보낸 제안 관리</span>
+          </div>
+          <span class="chev">이동 ›</span>
+        </a>
+        <a class="row-btn" href="https://www.youtube.com/@%EC%8A%A4%EB%A7%88%EC%9D%BC-n6r" target="_blank" rel="noopener" data-item="유튜브 스마일 채널 쇼츠">
+          <div class="row-main">
+            <span class="row-title">유튜브 @스마일-n6r</span>
+            <span class="row-sub">영상 40편 · 구독자 443명</span>
+          </div>
+          <span class="chev">이동 ›</span>
+        </a>
+        <a class="row-btn" href="https://github.com/hgs599079-code" target="_blank" rel="noopener" data-item="깃허브 github 저장소 코드">
+          <div class="row-main">
+            <span class="row-title">GitHub @hgs599079-code</span>
+            <span class="row-sub">프로젝트 저장소 모음</span>
+          </div>
+          <span class="chev">이동 ›</span>
+        </a>
+      </div>
+    </section>
+
+    <div id="empty" class="empty hidden">일치하는 바로가기가 없어요.</div>
+  </div>
+
+  <script>
+    // ── 검색 필터 ──
+    const q = document.getElementById('q');
+    const items = Array.from(document.querySelectorAll('[data-item]'));
+    const secs = Array.from(document.querySelectorAll('[data-sec]'));
+    const empty = document.getElementById('empty');
+
+    q.addEventListener('input', () => {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      items.forEach(el => {
+        const hay = (el.dataset.item + ' ' + el.textContent).toLowerCase();
+        const match = !term || hay.includes(term);
+        el.classList.toggle('hidden', !match);
+        if (match) shown++;
+      });
+      secs.forEach(sec => {
+        const hasVisible = sec.querySelector('[data-item]:not(.hidden)');
+        sec.classList.toggle('hidden', !hasVisible);
+      });
+      empty.classList.toggle('hidden', shown > 0);
+    });
+
+    // ── PWA 설치 ──
+    (function () {
+      const btn = document.getElementById('installBtn');
+      const card = document.getElementById('installCard');
+      const title = document.getElementById('installTitle');
+      const sub = document.getElementById('installSub');
+      const guide = document.getElementById('installGuide');
+
+      function isStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true ||
+          document.referrer.indexOf('android-app://') === 0;
+      }
+
+      function setInstalled(justNow) {
+        card.classList.add('install-done');
+        title.textContent = justNow ? '✅ 설치가 완료되었어요' : '✅ 홈 화면에 앱처럼 설치되어 있어요';
+        sub.textContent = '바탕화면의 ‘AI 허브’ 아이콘으로 앱처럼 열 수 있어요';
+        btn.classList.add('hidden');
+        guide.classList.add('hidden');
+      }
+
+      function toggleGuide() {
+        const willShow = guide.classList.contains('hidden');
+        guide.classList.toggle('hidden', !willShow);
+        btn.setAttribute('aria-expanded', String(willShow));
+      }
+
+      if (isStandalone()) {
+        setInstalled(false);
+        return;
+      }
+
+      btn.addEventListener('click', async function () {
+        const promptEvent = window.__aiHubInstallPrompt;
+        if (!promptEvent) {
+          // 설치 팝업을 띄울 수 없는 환경 → 브라우저 메뉴 안내
+          toggleGuide();
+          return;
+        }
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            window.__aiHubInstallPrompt = null;
+            setInstalled(true);
+          } else {
+            // 사용자가 취소한 경우: 안내만 닫아 둔다
+            sub.textContent = '설치를 취소했어요. 다시 누르면 설치 창이 열려요';
+          }
+        } catch (err) {
+          toggleGuide();
+        }
+      });
+
+      // 설치 팝업 이벤트가 나중에 도착하면 안내를 숨기고 버튼을 활성 상태로
+      window.addEventListener('ai-hub-install-ready', function () {
+        guide.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+
+      // 설치 완료 이벤트
+      window.addEventListener('appinstalled', function () {
+        window.__aiHubInstallPrompt = null;
+        setInstalled(true);
+      });
+    })();
+
+    // ── 서비스 워커 등록 ──
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -464,14 +464,17 @@
         try {
           promptEvent.prompt();
           const choice = await promptEvent.userChoice;
+          // 설치 팝업 이벤트는 한 번만 쓸 수 있으므로 사용 후 비운다
+          window.__aiHubInstallPrompt = null;
           if (choice && choice.outcome === 'accepted') {
-            window.__aiHubInstallPrompt = null;
             setInstalled(true);
           } else {
-            // 사용자가 취소한 경우: 안내만 닫아 둔다
-            sub.textContent = '설치를 취소했어요. 다시 누르면 설치 창이 열려요';
+            sub.textContent = '설치 창을 닫았어요. 아래 안내로도 홈 화면에 추가할 수 있어요';
+            guide.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
           }
         } catch (err) {
+          window.__aiHubInstallPrompt = null;
           toggleGuide();
         }
       });

@@ -1,5 +1,5 @@
 /* AI 허브 PWA — 최소 서비스 워커 (install / activate / fetch) */
-const CACHE = 'ai-hub-v1';
+const CACHE = 'ai-hub-v2';
 const ASSETS = [
   './',
   './index.html',
